@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  --color-canvas: #FDFBFA;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #FAF5F5;
+  --color-border-hairline: #EFE2E2;
+  --color-border-strong: #DFC7C7;
+
+  --color-crimson: #C42B1C;
+  --color-crimson-hover: #A62114;
+  --color-crimson-soft: #FDF2F2;
+  --color-crimson-tint: #F9E3E1;
+
+  --color-ink: #2B0909;
+  --color-ink-muted: #6E3B3B;
+  --color-ink-subtle: #946262;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+}
+
+/* Custom minimal select chevron in dark red */
+select.cardio-select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236E3B3B' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+  background-size: 1rem;
+  padding-right: 2.5rem;
+}
+
+select.cardio-select::picker-icon {
+  display: none;
+}
+
+/* Remove number input spinners for cleaner editorial inputs */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
