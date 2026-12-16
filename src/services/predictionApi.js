@@ -1,14 +1,19 @@
 /**
  * Isolated ML API Integration Layer
  * ---------------------------------------------------------------------------
- * Communicates with the local Flask server wrapping the serialized
- * Logistic Regression pipeline (backend/model/final_model.pkl).
+ * Communicates with the Flask server wrapping the serialized Logistic
+ * Regression pipeline (backend/model/final_model.pkl).
+ *
+ * Local development uses VITE_PREDICT_ENDPOINT (or localhost:5000 in DEV).
+ * Production builds on Vercel require VITE_PREDICT_ENDPOINT to be set to the
+ * deployed Render endpoint (https://<service>.onrender.com/predict).
  */
 
 import { PREDICTION_FEATURE_ORDER } from "../config/featuresConfig";
 
 export const PREDICT_ENDPOINT =
-  import.meta.env.VITE_PREDICT_ENDPOINT || "http://localhost:5000/predict";
+  import.meta.env.VITE_PREDICT_ENDPOINT?.trim() ||
+  (import.meta.env.DEV ? "http://localhost:5000/predict" : "");
 
 function normalizePredictionResponse(data) {
   if (!data || typeof data !== "object") {
@@ -68,6 +73,12 @@ function normalizePredictionResponse(data) {
  * @param {Record<string, number>} inputData - Ordered 13 dataset features.
  */
 export async function predictHeartDisease(inputData) {
+  if (!PREDICT_ENDPOINT) {
+    throw new Error(
+      "Prediction API endpoint is not configured. Set VITE_PREDICT_ENDPOINT in your deployment environment."
+    );
+  }
+
   const payload = {};
   for (const key of PREDICTION_FEATURE_ORDER) {
     const val = Number(inputData[key]);
@@ -88,7 +99,7 @@ export async function predictHeartDisease(inputData) {
     });
   } catch {
     throw new Error(
-      "Unable to connect to the prediction service. Please make sure the local ML server is running."
+      "Unable to reach the prediction service. Please verify the API server is running and try again."
     );
   }
 
@@ -103,7 +114,7 @@ export async function predictHeartDisease(inputData) {
     }
     throw new Error(
       serverMessage ||
-        "Unable to connect to the prediction service. Please make sure the local ML server is running."
+        "Prediction request failed. Please verify the API service and try again."
     );
   }
 
