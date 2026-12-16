@@ -1,19 +1,14 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import { MODEL_COMPARISON_RESULTS } from "../config/featuresConfig";
 
-const EVALUATED_MODELS = [
-  "Logistic Regression",
-  "Random Forest",
-  "SVM",
-  "Naive Bayes",
-  "KNN",
-  "Decision Tree",
-];
+const SELECTED_MODEL = MODEL_COMPARISON_RESULTS.find((m) => m.selected);
 
 const FINAL_MODEL_METRICS = [
-  { label: "Accuracy", value: "88.70%" },
-  { label: "Precision", value: "88.71%" },
-  { label: "Recall", value: "86.18%" },
-  { label: "F1 Score", value: "87.43%" },
+  { label: "Accuracy", value: SELECTED_MODEL.accuracy },
+  { label: "Precision", value: SELECTED_MODEL.precision },
+  { label: "Recall", value: SELECTED_MODEL.recall },
+  { label: "F1 Score", value: SELECTED_MODEL.f1Score },
 ];
 
 export default function ModelInfo() {
@@ -47,6 +42,12 @@ export default function ModelInfo() {
               highest accuracy, precision, and F1 score and powers live
               predictions on this page.
             </p>
+            <Link
+              to="/about"
+              className="mt-5 inline-block text-[13.5px] font-medium text-[#C42B1C] underline decoration-[#DFC7C7] underline-offset-4 transition-colors hover:decoration-[#C42B1C]"
+            >
+              View full model comparison & dataset details →
+            </Link>
           </div>
 
           <div className="space-y-8 lg:col-span-7 lg:pl-8">
@@ -86,22 +87,19 @@ export default function ModelInfo() {
                 Algorithms Evaluated
               </p>
               <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-[#EFE2E2] pt-5 sm:grid-cols-3">
-                {EVALUATED_MODELS.map((modelName) => {
-                  const isSelected = modelName === "Logistic Regression";
-                  return (
-                    <li
-                      key={modelName}
-                      className={`flex items-center gap-2.5 text-[14px] ${
-                        isSelected
-                          ? "font-semibold text-[#C42B1C]"
-                          : "font-medium text-[#2B0909]"
-                      }`}
-                    >
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C42B1C]" />
-                      <span>{modelName}</span>
-                    </li>
-                  );
-                })}
+                {MODEL_COMPARISON_RESULTS.map((item) => (
+                  <li
+                    key={item.algorithm}
+                    className={`flex items-center gap-2.5 text-[14px] ${
+                      item.selected
+                        ? "font-semibold text-[#C42B1C]"
+                        : "font-medium text-[#2B0909]"
+                    }`}
+                  >
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C42B1C]" />
+                    <span>{item.algorithm}</span>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>

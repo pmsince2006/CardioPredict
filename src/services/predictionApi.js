@@ -1,45 +1,15 @@
 /**
  * Isolated ML API Integration Layer
  * ---------------------------------------------------------------------------
- * This module is the ONLY place where the React frontend communicates with the
- * external trained machine-learning model backend (exported from Google Colab).
- *
- * Replace or configure `PREDICT_ENDPOINT` via `VITE_PREDICT_ENDPOINT` when
- * connecting your Flask / FastAPI model server.
+ * Communicates with the local Flask server wrapping the serialized
+ * Logistic Regression pipeline (backend/model/final_model.pkl).
  */
+
+import { PREDICTION_FEATURE_ORDER } from "../config/featuresConfig";
 
 export const PREDICT_ENDPOINT =
   import.meta.env.VITE_PREDICT_ENDPOINT || "http://localhost:5000/predict";
 
-/**
- * Exact 13 dataset feature keys expected by the trained ML model.
- * (`id` and target `Heart Disease` are intentionally excluded.)
- */
-export const DATASET_FEATURE_KEYS = [
-  "Age",
-  "Sex",
-  "Chest pain type",
-  "BP",
-  "Cholesterol",
-  "FBS over 120",
-  "EKG results",
-  "Max HR",
-  "Exercise angina",
-  "ST depression",
-  "Slope of ST",
-  "Number of vessels fluro",
-  "Thallium",
-];
-
-/**
- * Normalizes the response returned by the ML backend without fabricating
- * predictions or probability/confidence metrics.
- *
- * Supported backend payload formats:
- * - { "prediction": "Presence" | "Absence", "probability"?: number }
- * - { "prediction": 1 | 0, "probability"?: number }
- * - { "Heart Disease": "Presence" | "Absence", "probability"?: number }
- */
 function normalizePredictionResponse(data) {
   if (!data || typeof data !== "object") {
     throw new Error("Invalid response format received from the prediction API.");
@@ -57,7 +27,11 @@ function normalizePredictionResponse(data) {
   let predictionLabel;
   if (typeof rawPrediction === "string") {
     const normalized = rawPrediction.trim().toLowerCase();
-    if (normalized === "presence" || normalized === "1" || normalized === "yes") {
+    if (
+      normalized === "presence" ||
+      normalized === "1" ||
+      normalized === "yes"
+    ) {
       predictionLabel = "Presence";
     } else if (
       normalized === "absence" ||
@@ -89,15 +63,18 @@ function normalizePredictionResponse(data) {
 }
 
 /**
- * Sends the 13 clinical input features as structured JSON to the ML backend.
+ * Sends the 13 ordered numerical input features as JSON to POST /predict.
  *
- * @param {Record<string, number>} inputData - Exact 13 dataset features.
- * @returns {Promise<{ prediction: string, probability: number | null, modelName: string | null }>}
+ * @param {Record<string, number>} inputData - Ordered 13 dataset features.
  */
 export async function predictHeartDisease(inputData) {
   const payload = {};
-  for (const key of DATASET_FEATURE_KEYS) {
-    payload[key] = Number(inputData[key]);
+  for (const key of PREDICTION_FEATURE_ORDER) {
+    const val = Number(inputData[key]);
+    if (!Number.isFinite(val)) {
+      throw new Error(`Invalid numeric value provided for "${key}".`);
+    }
+    payload[key] = val;
   }
 
   let response;
@@ -119,7 +96,8 @@ export async function predictHeartDisease(inputData) {
     let serverMessage = "";
     try {
       const errBody = await response.json();
-      serverMessage = errBody?.detail || errBody?.error || errBody?.message || "";
+      serverMessage =
+        errBody?.detail || errBody?.error || errBody?.message || "";
     } catch {
       // Ignore non-JSON error responses
     }
